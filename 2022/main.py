@@ -1,93 +1,82 @@
 #!/usr/bin/env python3
 """
-Advent Of Code[2022] - Day 2
+Advent Of Code[2022] - Day 3
 
-Problem Link: https://adventofcode.com/2022/day/2
+Problem Link: https://adventofcode.com/2022/day/3
 Difficulty: Easy
 """
 
 INPUT_FILE = "input.txt"
-SEPARATOR = "\n"
 
-ROUND_VALUE = {"Rock": 1, "Paper": 2, "Scissors": 3}
 
-ELF_PLAY = {
-    "A": "Rock",
-    "B": "Paper",
-    "C": "Scissors",
-}
+def convert_character(value: str):
+    return (
+        ord(value) - ord("a") + 1
+        if ord(value) >= ord("a")
+        else ord(value) - ord("A") + 27
+    )
 
-WIN_YOUR_PLAY = {
-    "X": ("Rock", "C"),
-    "Y": ("Paper", "A"),
-    "Z": ("Scissors", "B"),
-}
-
-DRAW_YOUR_PLAY = {
-    "X": ("Rock", "A"),
-    "Y": ("Paper", "B"),
-    "Z": ("Scissors", "C"),
-}
-
-LOSE_YOUR_PLAY = {
-    "X": ("Rock", "B"),
-    "Y": ("Paper", "C"),
-    "Z": ("Scissors", "A"),
-}
-
-WIN_INCREMENT = 6
-DRAW_INCREMENT = 3
-LOST_INCREMENT = 0
 
 def solutionPartOne():
+    result = 0
     with open(INPUT_FILE, "r") as file:
-        content = file.read()
-        lines = content.rstrip(SEPARATOR).split(SEPARATOR)
+        for line in file.read().strip("\n").split("\n"):
+            common = set()
+            first_half = line[: len(line) // 2]
+            second_half = line[len(line) // 2 :]
 
-        GAME_SEPARATOR = " "
-        final_score = 0
-        for line in lines:
-            elf_move, move = line.split(GAME_SEPARATOR)
-            print(
-                f"ELF Move: {elf_move}, Move: {move} Greater than: {WIN_YOUR_PLAY[move][1]}"
-            )
+            for char in first_half:
+                common.add(convert_character(char))
 
-            if WIN_YOUR_PLAY[move][1] == elf_move:
-                final_score += WIN_INCREMENT + ROUND_VALUE[WIN_YOUR_PLAY[move][0]]
-            elif WIN_YOUR_PLAY[move][0] == ELF_PLAY[elf_move]:
-                final_score += DRAW_INCREMENT + ROUND_VALUE[WIN_YOUR_PLAY[move][0]]
-            else:
-                final_score += LOST_INCREMENT + ROUND_VALUE[WIN_YOUR_PLAY[move][0]]
-
-        return final_score
+            seen = set()
+            for char in second_half:
+                if convert_character(char) in common and char not in seen:
+                    result += convert_character(char)
+                    seen.add(char)
+    return result
 
 
-# A Rock Y Rock
-# B Paper X Rock
-# C Scissors Z Rock
+def solutionPartTwo():
+    with open(INPUT_FILE, "r") as file:
+        result = 0
+        lines = file.read().strip("\n").splitlines()
+
+        i, j = 0, 2
+        characters = set()
+        first, second, third = set(), set(), set()
+        while j < len(lines):
+            for char in lines[i]:
+                first.add(convert_character(char))
+                characters.add(char)
+
+            for char in lines[i + 1]:
+                second.add(convert_character(char))
+                characters.add(char)
+
+            for char in lines[i + 2]:
+                third.add(convert_character(char))
+                characters.add(char)
+
+            for char in characters:
+                value = convert_character(char)
+                if value in first and value in second and value in third:
+                    result += value
+                    break
+
+            characters.clear()
+            first.clear()
+            second.clear()
+            third.clear()
+
+            i += 3
+            j += 3
+    return result
 
 
 def main():
-    with open(INPUT_FILE, "r") as file:
-        content = file.read()
-        lines = content.rstrip(SEPARATOR).split(SEPARATOR)
-
-        GAME_SEPARATOR = " "
-        final_score = 0
-        for line in lines:
-            elf_move, move = line.split(GAME_SEPARATOR)
-            print(
-                f"ELF Move: {elf_move}, Move: {move} Greater than: {WIN_YOUR_PLAY[move][1]}"
-            )
-
-            if move == "X": # NEED TO LOSE THE ROUND
-                final_score += LOST_INCREMENT
-            elif move == "Y": # NEED TO DRAW THE ROUND SO
-                final_score += DRAW_INCREMENT + (ROUND_VALUE[ELF_PLAY[elf_move]])
-            else: # NEED TO WIN THE ROUND SO
-                final_score += WIN_INCREMENT + (ROUND_VALUE[ELF_PLAY[elf_move]])
-
-        print(final_score)
+    print("Advent of Code - 2022 - Day 3 Solution")
+    print(f"\tPart One Solution: {solutionPartOne()}")
+    print(f"\tPart Two Solution: {solutionPartTwo()}")
 
 
 if __name__ == "__main__":
