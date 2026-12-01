@@ -1,0 +1,8 @@
+BasedOnStyle: LLVM
+
+AlignConsecutiveAssignments: false
+AlignConsecutiveDeclarations: false
+AlignConsecutiveMacros: false
+AlignConsecutiveBitFields: false
+
+IndentWidth: 4

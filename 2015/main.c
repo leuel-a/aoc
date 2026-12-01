@@ -1,83 +1,58 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
-#define DELIMITER "x"
+typedef struct {
+    int **items;
+    size_t count;
+    size_t capacity;
+} Position;
 
-int solutionPartOne(FILE* file) {
-    int   count = 3, dimensions[3], surface_area, result = 0, face1 = 0, face2 = 0, face3 = 0, slack, value;
-    char *endptr, content[256], *token;
-
-    while (fgets(content, 256, file)) {
-        count = 3;
-
-        token = strtok(content, DELIMITER);
-        while (token && count > 0) {
-            value                      = strtol(token, &endptr, 10);
-            dimensions[abs(count - 3)] = value;
-            token                      = strtok(NULL, DELIMITER);
-
-            count--;
-        }
-
-        // SA = 2*l*w + 2*w*h + 2*h*l
-        // surface_area = (2 * (dimensions[0] * dimensions[1])) + (2 * (dimensions[1] * dimensions[2])) + (2 * (dimensions[2] * dimensions[0]));
-
-        face1 = dimensions[0] * dimensions[1];
-        face2 = dimensions[1] * dimensions[2];
-        face3 = dimensions[0] * dimensions[2];
-
-        slack = face1 < face2 ? face1 : face2;
-        slack = slack < face3 ? slack : face3;
-
-        surface_area = 2 * face1 + 2 * face2 + 2 * face3;
-        result += surface_area + slack;
-    }
-    return result;
-}
-
-int solutionPartTwo(FILE* file) {
-    char content[256], *token, *endptr;
-    int  dimensions[3], count = 3, value = 0;
-    int  perimeter1, perimeter2, perimeter3, ribbon, result = 0;
-
-    while (fgets(content, 256, file)) {
-        token = strtok(content, DELIMITER);
-
-        count = 3;
-        while (token && count > 0) {
-            value                      = strtol(token, &endptr, 10);
-            dimensions[abs(count - 3)] = value;
-            token                      = strtok(NULL, DELIMITER);
-
-            count--;
-        }
-
-        perimeter1 = dimensions[0] + dimensions[1];
-        perimeter2 = dimensions[1] + dimensions[2];
-        perimeter3 = dimensions[0] + dimensions[2];
-
-        ribbon = perimeter1 < perimeter2 ? perimeter1 : perimeter2;
-        ribbon = ribbon < perimeter3 ? ribbon : perimeter3;
-
-        result += (2 * ribbon) + (dimensions[0] * dimensions[1] * dimensions[2]);
-    }
-
-    return result;
-}
+#define da_append(ps, p)                                                       \
+    do {                                                                       \
+        if (ps.count >= ps.capacity) {                                         \
+            if (ps.capacity == 0) {                                            \
+                ps.capacity = 256;                                             \
+            } else {                                                           \
+                ps.capacity *= 2;                                              \
+            }                                                                  \
+            ps.items = realloc(ps.items, ps.capacity * sizeof(*ps.items));     \
+        }                                                                      \
+        ps.items[ps.count++] = p;                                              \
+    } while (0);
 
 int main() {
-    FILE* file;
-    int   result = 0;
+    FILE *file;
+    long size = 0;
+    Position ps;
+    int position[2] = {0, 0};
+    char *content, *token;
 
     file = fopen("./input.txt", "rb");
-    if (file == NULL) {
-        return 1;
+    fseek(file, 0, SEEK_END);
+    size = ftell(file);
+    rewind(file);
+
+    content = malloc(size + 1);
+    fread(content, 1, size, file);
+
+    da_append(ps, position);
+    for (int i = 0; content[i] != '\n'; i++) {
+        switch (content[i]) {
+        case '>':
+            break;
+        case '<':
+            break;
+        case '^':
+            break;
+        case 'v':
+            break;
+        default:
+            printf("NOT RECOGNIZED\n");
+            break;
+        }
     }
 
-    result = solutionPartTwo(file);
-    printf("%d\n", result);
-
     fclose(file);
+    free(content);
     return 0;
 }

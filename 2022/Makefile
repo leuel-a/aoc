@@ -1,5 +1,4 @@
-PYTHON = python
-FILE = main.py
+.PHONY = all
 
 all:
-	@$(PYTHON) $(FILE)
+	python3 ./main.py
