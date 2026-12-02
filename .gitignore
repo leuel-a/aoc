@@ -1,5 +1,7 @@
 *.out
 build/
+main
+out
 
 # CSharp Files
 bin/
