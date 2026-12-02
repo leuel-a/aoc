@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"cmp"
+	"fmt"
 	"os"
 	"slices"
 	"strconv"
@@ -39,10 +40,10 @@ func readInput() (map[uint64]uint64, error) {
 
 }
 
-func partOne() (uint64, error) {
+func partOne() uint64 {
 	counts, err := readInput()
 	if err != nil {
-		return 0, err
+		return 0
 	}
 
 	var countsArray [][2]uint64
@@ -67,13 +68,13 @@ func partOne() (uint64, error) {
 		i--
 	}
 
-	return result, nil
+	return result
 }
 
-func partTwo() (uint64, error) {
+func partTwo() uint64 {
 	counts, err := readInput()
 	if err != nil {
-		return 0, err
+		return 0
 	}
 
 	var countsArray [][2]uint64
@@ -98,5 +99,9 @@ func partTwo() (uint64, error) {
 		j++
 	}
 
-	return result, nil
+	return result
+}
+
+func main() {
+	fmt.Printf("Part 1: %d\nPart 2: %d\n", partOne(), partTwo())
 }
